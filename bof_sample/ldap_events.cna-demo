@@ -1,0 +1,196 @@
+#
+# LDAP Events Generator BOF - Fixed Version
+#
+
+# Global variables
+global('$ldap_events_bof_path');
+
+# Set the path to the BOF file - use absolute path or script_resource
+$ldap_events_bof_path = script_resource("ldap_events.obj");
+
+# Helper function to safely read BOF
+sub read_bof_safe {
+    local('$path $handle $data $size');
+    $path = $1;
+    
+    # Check if file exists
+    if (!-exists $path) {
+        return $null;
+    }
+    
+    # Get file size
+    $size = lof($path);
+    if ($size <= 0) {
+        return $null;
+    }
+    
+    # Read the file
+    $handle = openf($path);
+    if ($handle is $null) {
+        return $null;
+    }
+    
+    $data = readb($handle, $size);
+    closef($handle);
+    
+    return $data;
+}
+
+# Main command handler - FIXED VERSION
+alias ldap-events {
+    local('$bid $mode $bof_path $bof_data $args');
+    
+    $bid = $1;
+    $mode = $2;
+    
+    # Check if mode is provided
+    if ($mode eq "") {
+        berror($bid, "Error: Mode parameter is required");
+        berror($bid, "Usage: ldap-events <mode>");
+        berror($bid, "Available modes: random, single, sharphound");
+        return;
+    }
+    
+    # Validate mode
+    if ($mode !in @("random", "single", "sharphound")) {
+        berror($bid, "Error: Invalid mode '$mode'");
+        berror($bid, "Valid modes: random, single, sharphound");
+        return;
+    }
+    
+    # Check BOF file path
+    $bof_path = $ldap_events_bof_path;
+    blog($bid, "Looking for BOF at: $bof_path");
+    
+    if (!-exists $bof_path) {
+        # Try alternative paths
+        $bof_path = "ldap_events.obj";
+        if (!-exists $bof_path) {
+            $bof_path = "./ldap_events.obj";
+            if (!-exists $bof_path) {
+                berror($bid, "Error: BOF file not found");
+                berror($bid, "Tried paths:");
+                berror($bid, "  " . $ldap_events_bof_path);
+                berror($bid, "  ldap_events.obj");
+                berror($bid, "  ./ldap_events.obj");
+                berror($bid, "Current directory: " . cwd());
+                return;
+            }
+        }
+    }
+    
+    # Check file size
+    local('$file_size');
+    $file_size = lof($bof_path);
+    blog($bid, "BOF file size: $file_size bytes");
+    
+    if ($file_size <= 0) {
+        berror($bid, "Error: BOF file is empty or unreadable");
+        return;
+    }
+    
+    # Read BOF file using safe method
+    $bof_data = read_bof_safe($bof_path);
+    
+    if ($bof_data is $null) {
+        berror($bid, "Error: Failed to read BOF file");
+        return;
+    }
+    
+    if (strlen($bof_data) == 0) {
+        berror($bid, "Error: BOF data is empty after reading");
+        return;
+    }
+    
+    blog($bid, "Successfully read BOF data: " . strlen($bof_data) . " bytes");
+    
+    # Pack arguments
+    $args = bof_pack($bid, "z", $mode);
+    
+    # Execute the BOF
+    blog($bid, "Executing LDAP Events BOF with mode: $mode");
+    
+    if ($mode eq "random") {
+        blog($bid, "⚠️  Warning: This will generate 1338 events and may take some time");
+        btask($bid, "Generating random LDAP events (this may take a while)...");
+    } else if ($mode eq "single") {
+        btask($bid, "Generating single LDAP event...");
+    } else if ($mode eq "sharphound") {
+        blog($bid, "📊 Generating SharpHound-like LDAP events for detection testing");
+        btask($bid, "Generating SharpHound LDAP events...");
+    }
+    
+    # Execute with proper error handling
+    try {
+        beacon_inline_execute($bid, $bof_data, "go", $args);
+        blog($bid, "BOF execution command sent successfully");
+    } catch $error {
+        berror($bid, "Failed to execute BOF: $error");
+    }
+}
+
+# Test command to verify BOF loading
+alias ldap-test-load {
+    local('$bid $bof_path $bof_data');
+    $bid = $1;
+    
+    $bof_path = $ldap_events_bof_path;
+    blog($bid, "Testing BOF loading...");
+    blog($bid, "BOF path: $bof_path");
+    blog($bid, "File exists: " . (-exists $bof_path ? "Yes" : "No"));
+    
+    if (-exists $bof_path) {
+        blog($bid, "File size: " . lof($bof_path) . " bytes");
+        
+        $bof_data = read_bof_safe($bof_path);
+        if ($bof_data is $null) {
+            berror($bid, "Failed to read BOF file");
+        } else {
+            blog($bid, "Successfully read " . strlen($bof_data) . " bytes");
+            blog($bid, "First 20 bytes (hex): " . transform($bof_data, "hex", 20));
+        }
+    }
+}
+
+beacon_command_register("ldap-test-load", "Test BOF file loading", "");
+
+# Convenience aliases
+alias ldap-random {
+    ldap-events($1, "random");
+}
+
+alias ldap-single {
+    ldap-events($1, "single");
+}
+
+alias ldap-sharphound {
+    ldap-events($1, "sharphound");
+}
+
+# Register commands
+beacon_command_register(
+    "ldap-events", 
+    "Generate fake LDAP events for testing detection systems",
+    "Usage: ldap-events <mode>\n" .
+    "Modes:\n" .
+    "  random     - Generate 1338 random LDAP search events\n" .
+    "  single     - Generate a single LDAP search event\n" .
+    "  sharphound - Generate SharpHound-like LDAP search events"
+);
+
+beacon_command_register("ldap-random", "Generate random LDAP events", "");
+beacon_command_register("ldap-single", "Generate single LDAP event", "");
+beacon_command_register("ldap-sharphound", "Generate SharpHound LDAP events", "");
+
+# Initialization
+on script_load {
+    println("[+] LDAP Events BOF loaded");
+    println("    BOF Path: " . $ldap_events_bof_path);
+    
+    if (-exists $ldap_events_bof_path) {
+        println("    ✅ BOF file found (" . lof($ldap_events_bof_path) . " bytes)");
+    } else {
+        println("    ⚠️  BOF file not found at: " . $ldap_events_bof_path);
+        println("    Make sure ldap_events.obj is in the same directory as the .cna file");
+    }
+}

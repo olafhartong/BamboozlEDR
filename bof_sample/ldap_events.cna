@@ -1,0 +1,167 @@
+beacon_command_register("ldap_events", "Generate fake LDAP events", 
+    "Usage: ldap_events <mode> [count]\n" .
+    "  mode 1: Random LDAP events (optional count, default 1338)\n" .
+    "  mode 2: ADExplorer-like LDAP event\n" .
+    "  mode 3: SharpHound-like LDAP events");
+
+alias ldap_events {
+    local('$bid $mode $count $args $bof_path $bof_data');
+    $bid = $1;
+    $mode = $2;
+    $count = $3;
+    
+    if ($mode eq "") {
+        berror($bid, "Usage: ldap_events <mode> [count]");
+        berror($bid, "  mode 1: Random LDAP events (optional count, default 1338)");
+        berror($bid, "  mode 2: ADExplorer-like LDAP event");
+        berror($bid, "  mode 3: SharpHound-like LDAP events");
+        return;
+    }
+    
+    # Try to find the BOF file in different locations
+    $bof_path = "";
+    if (-exists script_resource("ldap_events.obj")) {
+        $bof_path = script_resource("ldap_events.obj");
+    } else if (-exists "ldap_events.obj") {
+        $bof_path = "ldap_events.obj";
+    } else if (-exists "output/ldap_events.obj") {
+        $bof_path = "output/ldap_events.obj";
+    } else {
+        berror($bid, "Could not find ldap_events.obj BOF file!");
+        berror($bid, "Make sure the BOF is in the same directory as the script or in an 'output' subdirectory");
+        return;
+    }
+    
+    # Read the BOF file
+    $handle = openf($bof_path);
+    if ($handle is $null) {
+        berror($bid, "Could not open BOF file: " . $bof_path);
+        return;
+    }
+    
+    $bof_data = readb($handle, -1);
+    closef($handle);
+    
+    if (strlen($bof_data) == 0) {
+        berror($bid, "BOF file is empty or could not be read: " . $bof_path);
+        return;
+    }
+    
+    # Pack arguments
+    if ($mode eq "1" && $count ne "") {
+        $args = bof_pack($bid, "ii", $mode, $count);
+    } else {
+        $args = bof_pack($bid, "i", $mode);
+    }
+    
+    # Execute the BOF
+    beacon_inline_execute($bid, $bof_data, "go", $args);
+}
+
+# Alternative function to load BOF from specific path
+sub load_ldap_events_bof {
+    local('$bof_path');
+    $bof_path = $1;
+    
+    if (!-exists $bof_path) {
+        println("BOF file not found: " . $bof_path);
+        return $null;
+    }
+    
+    $handle = openf($bof_path);
+    if ($handle is $null) {
+        println("Could not open BOF file: " . $bof_path);
+        return $null;
+    }
+    
+    $bof_data = readb($handle, -1);
+    closef($handle);
+    
+    if (strlen($bof_data) == 0) {
+        println("BOF file is empty: " . $bof_path);
+        return $null;
+    }
+    
+    return $bof_data;
+}
+
+# Command to manually load BOF from specific path
+beacon_command_register("ldap_events_load", "Load LDAP events BOF from specific path", 
+    "Usage: ldap_events_load <path_to_bof>");
+
+alias ldap_events_load {
+    local('$bid $bof_path $bof_data');
+    $bid = $1;
+    $bof_path = $2;
+    
+    if ($bof_path eq "") {
+        berror($bid, "Usage: ldap_events_load <path_to_bof>");
+        return;
+    }
+    
+    $bof_data = load_ldap_events_bof($bof_path);
+    if ($bof_data is $null) {
+        berror($bid, "Failed to load BOF from: " . $bof_path);
+        return;
+    }
+    
+    # Store the BOF data globally for use by ldap_events command
+    global('$g_ldap_events_bof');
+    $g_ldap_events_bof = $bof_data;
+    
+    blog($bid, "Successfully loaded LDAP events BOF from: " . $bof_path);
+}
+
+# Updated main command to use globally loaded BOF if available
+alias ldap_events {
+    local('$bid $mode $count $args $bof_data');
+    $bid = $1;
+    $mode = $2;
+    $count = $3;
+    
+    if ($mode eq "") {
+        berror($bid, "Usage: ldap_events <mode> [count]");
+        berror($bid, "  mode 1: Random LDAP events (optional count, default 1338)");
+        berror($bid, "  mode 2: ADExplorer-like LDAP event");
+        berror($bid, "  mode 3: SharpHound-like LDAP events");
+        berror($bid, "");
+        berror($bid, "If BOF is not found automatically, use: ldap_events_load <path_to_bof>");
+        return;
+    }
+    
+    # Check if BOF is already loaded globally
+    global('$g_ldap_events_bof');
+    if ($g_ldap_events_bof !is $null && strlen($g_ldap_events_bof) > 0) {
+        $bof_data = $g_ldap_events_bof;
+    } else {
+        # Try to find and load the BOF file
+        if (-exists script_resource("ldap_events.obj")) {
+            $bof_data = load_ldap_events_bof(script_resource("ldap_events.obj"));
+        } else if (-exists "ldap_events.obj") {
+            $bof_data = load_ldap_events_bof("ldap_events.obj");
+        } else if (-exists "output/ldap_events.obj") {
+            $bof_data = load_ldap_events_bof("output/ldap_events.obj");
+        }
+        
+        if ($bof_data is $null) {
+            berror($bid, "Could not find or load ldap_events.obj BOF file!");
+            berror($bid, "Use: ldap_events_load <path_to_bof> to manually load the BOF");
+            return;
+        }
+    }
+    
+    # Pack arguments
+    if ($mode eq "1" && $count ne "") {
+        $args = bof_pack($bid, "ii", $mode, $count);
+    } else {
+        $args = bof_pack($bid, "i", $mode);
+    }
+    
+    # Execute the BOF
+    beacon_inline_execute($bid, $bof_data, "go", $args);
+}
+
+println("LDAP Events BOF loaded. Available commands:");
+println("  ldap_events <mode> [count] - Execute LDAP events BOF");
+println("  ldap_events_load <path>    - Load BOF from specific path");
+
