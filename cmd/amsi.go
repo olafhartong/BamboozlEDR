@@ -18,14 +18,16 @@ func WriteRandomAmsiEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AmsiProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AMSI provider: %d", status)
+		log.Printf("Failed to register AMSI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	for i := 0; i < 100; i++ {
 		var activityId GUID
 		hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 		if hr != 0 {
-			log.Fatalf("Failed to create GUID: %d", hr)
+			log.Printf("Failed to create GUID: %d", hr)
+			return
 		}
 
 		procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -52,13 +54,15 @@ func WriteAmsiEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AmsiProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AMSI provider: %d", status)
+		log.Printf("Failed to register AMSI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -84,7 +88,8 @@ func WriteSuspiciousAmsiEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AmsiProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AMSI provider: %d", status)
+		log.Printf("Failed to register AMSI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	suspiciousScripts := []struct {
@@ -154,7 +159,8 @@ func WriteSuspiciousAmsiEvent() {
 		var activityId GUID
 		hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 		if hr != 0 {
-			log.Fatalf("Failed to create GUID: %d", hr)
+			log.Printf("Failed to create GUID: %d", hr)
+			return
 		}
 
 		procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -345,7 +351,7 @@ func WriteInfiniteRandomAmsiEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AmsiProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Printf("Failed to register AMSI provider: %d", status)
+		log.Printf("Failed to register AMSI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
 		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))

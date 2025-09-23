@@ -16,13 +16,15 @@ func WriteDotNetEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&DotNetRuntimeProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register .NET Runtime provider: %d", status)
+		log.Printf("Failed to register .NET Runtime provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -58,13 +60,15 @@ func WriteMaliciousDotNetEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&DotNetRuntimeProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register .NET Runtime provider: %d", status)
+		log.Printf("Failed to register .NET Runtime provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -102,14 +106,16 @@ func WriteSpamDotNetEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&DotNetRuntimeProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register .NET Runtime provider: %d", status)
+		log.Printf("Failed to register .NET Runtime provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	for i := 0; i < 1337; i++ {
 		var activityId GUID
 		hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 		if hr != 0 {
-			log.Fatalf("Failed to create GUID: %d", hr)
+			log.Printf("Failed to create GUID: %d", hr)
+			return
 		}
 
 		procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -146,7 +152,7 @@ func WriteInfiniteSpamDotNetEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&DotNetRuntimeProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Printf("Failed to register .NET Runtime provider: %d", status)
+		log.Printf("Failed to register .NET Runtime provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
 		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))

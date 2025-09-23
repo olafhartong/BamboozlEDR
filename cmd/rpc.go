@@ -22,14 +22,16 @@ func WriteRPCFunctionTraceEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&RPCProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register Microsoft-Windows-RPC provider: %d", status)
+		log.Printf("Failed to register Microsoft-Windows-RPC provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	log.Printf("Successfully registered RPC provider with handle: %v", regHandle)
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	log.Printf("Created activity ID: %v", activityId)
 
@@ -45,7 +47,8 @@ func WriteRPCFunctionTraceEvent() {
 	sdHex := "01000480000000000000000000000000140000000200600004000000000314000000001001010000000000051200000000031800000000A00102000000000005200000002102000000031800000000A0010200000000000F020000000100000000031400000000A0010100000000000504000000"
 	sdBytes, err := hex.DecodeString(sdHex)
 	if err != nil {
-		log.Fatalf("Failed to decode security descriptor hex: %v", err)
+		log.Printf("Failed to decode security descriptor hex: %v", err)
+		return
 	}
 	sdSize := uint32(len(sdBytes))
 	log.Printf("Security descriptor length: %d bytes", sdSize)

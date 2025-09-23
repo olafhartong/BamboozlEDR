@@ -1026,31 +1026,49 @@ func (m *model) runAction() {
 		switch m.subProvider {
 		case "randommalware":
 			log.Println("Generating random malware detection event...")
-			cmd.WriteAntimalwareEvent("random")
-			log.Println("Random malware event generated successfully")
+			if err := cmd.WriteAntimalwareEvent("random"); err != nil {
+				log.Printf("Failed to generate random malware event: %v", err)
+			} else {
+				log.Println("Random malware event generated successfully")
+			}
 		case "randombenign":
 			log.Println("Generating random benign detection event...")
-			cmd.WriteAntimalwareEvent("randombenign")
-			log.Println("Random benign event generated successfully")
+			if err := cmd.WriteAntimalwareEvent("randombenign"); err != nil {
+				log.Printf("Failed to generate random benign event: %v", err)
+			} else {
+				log.Println("Random benign event generated successfully")
+			}
 		case "spamantimalware":
 			log.Println("Generating malware threat detection events...")
-			cmd.WriteAntimalwareEvent("threat")
-			log.Println("Malware threat events generated successfully")
+			if err := cmd.WriteAntimalwareEvent("threat"); err != nil {
+				log.Printf("Failed to generate malware threat events: %v", err)
+			} else {
+				log.Println("Malware threat events generated successfully")
+			}
 		case "spambenign":
 			log.Println("Generating benign detection events...")
-			cmd.WriteAntimalwareEvent("benign")
-			log.Println("Benign events generated successfully")
+			if err := cmd.WriteAntimalwareEvent("benign"); err != nil {
+				log.Printf("Failed to generate benign events: %v", err)
+			} else {
+				log.Println("Benign events generated successfully")
+			}
 		case "ransomware":
 			log.Println("Generating ransomware detection event...")
-			cmd.WriteAntimalwareEvent("ransom")
-			log.Println("Ransomware event generated successfully")
+			if err := cmd.WriteAntimalwareEvent("ransom"); err != nil {
+				log.Printf("Failed to generate ransomware event: %v", err)
+			} else {
+				log.Println("Ransomware event generated successfully")
+			}
 		}
 	case "antimalwarertp":
 		switch m.subProvider {
 		case "antimalwarertp-detection":
 			log.Println("Generating Microsoft-Antimalware-RTP detection events...")
-			cmd.WriteAntimalwareRTPDetectionEvent()
-			log.Println("Microsoft-Antimalware-RTP detection events generated successfully")
+			if err := cmd.WriteAntimalwareRTPDetectionEvent(); err != nil {
+				log.Printf("Failed to generate Microsoft-Antimalware-RTP detection events: %v", err)
+			} else {
+				log.Println("Microsoft-Antimalware-RTP detection events generated successfully")
+			}
 		}
 	case "rpc":
 		switch m.subProvider {

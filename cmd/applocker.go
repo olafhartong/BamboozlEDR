@@ -17,14 +17,16 @@ func WriteAppLockerProcessAuditEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AppLockerProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AppLocker provider: %d", status)
+		log.Printf("Failed to register AppLocker provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -40,14 +42,16 @@ func WriteAppLockerProcessBlockEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AppLockerProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AppLocker provider: %d", status)
+		log.Printf("Failed to register AppLocker provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -63,14 +67,16 @@ func WriteAppLockerScriptAuditEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AppLockerProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AppLocker provider: %d", status)
+		log.Printf("Failed to register AppLocker provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -86,14 +92,16 @@ func WriteAppLockerScriptBlockEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AppLockerProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AppLocker provider: %d", status)
+		log.Printf("Failed to register AppLocker provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -110,14 +118,16 @@ func WriteAppLockerAppxProcessAuditEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AppLockerProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AppLocker provider: %d", status)
+		log.Printf("Failed to register AppLocker provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -134,14 +144,16 @@ func WriteAppLockerAppxProcessBlockEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AppLockerProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AppLocker provider: %d", status)
+		log.Printf("Failed to register AppLocker provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -158,14 +170,16 @@ func WriteAppLockerAppxScriptAuditEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AppLockerProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AppLocker provider: %d", status)
+		log.Printf("Failed to register AppLocker provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -182,14 +196,16 @@ func WriteAppLockerAppxScriptBlockEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AppLockerProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register AppLocker provider: %d", status)
+		log.Printf("Failed to register AppLocker provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -365,7 +381,7 @@ func WriteInfiniteRandomAppLockerEvents() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&AppLockerProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Printf("Failed to register AppLocker provider: %d", status)
+		log.Printf("Failed to register AppLocker provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
 		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))

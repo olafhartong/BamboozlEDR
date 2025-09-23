@@ -42,14 +42,16 @@ func WriteCodeIntegrityRevokedDriverEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&CodeIntegrityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register CodeIntegrity provider: %d", status)
+		log.Printf("Failed to register CodeIntegrity provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -66,14 +68,16 @@ func WriteCodeIntegrityRevokedImageEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&CodeIntegrityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register CodeIntegrity provider: %d", status)
+		log.Printf("Failed to register CodeIntegrity provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -131,14 +135,16 @@ func WriteCodeIntegrityPolicyFailureEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&CodeIntegrityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register CodeIntegrity provider: %d", status)
+		log.Printf("Failed to register CodeIntegrity provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -157,14 +163,16 @@ func WriteCodeIntegrityPolicyFailureBlockEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&CodeIntegrityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register CodeIntegrity provider: %d", status)
+		log.Printf("Failed to register CodeIntegrity provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -303,7 +311,7 @@ func WriteInfiniteRandomCodeIntegrityEvents() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&CodeIntegrityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Printf("Failed to register CodeIntegrity provider: %d", status)
+		log.Printf("Failed to register CodeIntegrity provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
 		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))

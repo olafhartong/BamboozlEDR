@@ -16,14 +16,16 @@ func WriteNTLMBlockingEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&NTLMProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register NTLM provider: %d", status)
+		log.Printf("Failed to register NTLM provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
 
@@ -100,7 +102,7 @@ func WriteInfiniteRandomNTLMEvents() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&NTLMProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Printf("Failed to register NTLM provider: %d", status)
+		log.Printf("Failed to register NTLM provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
 		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))

@@ -84,7 +84,8 @@ func WriteDPAPIEvent() {
 		uintptr(unsafe.Pointer(&regHandle)),
 	)
 	if hr != 0 {
-		log.Fatalf("Failed to register provider: %d", hr)
+		log.Printf("Failed to register DPAPI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(hr)), hr)
+		return
 	}
 
 	log.Printf("Emitting DPAPI events for accessing private key properties and private key data")
@@ -119,7 +120,8 @@ func WriteDPAPIEvent() {
 	// Convert GUID to raw 16 bytes
 	masterKeyGUIDBytes, err := parseGUID(masterKeyStr)
 	if err != nil {
-		log.Fatalf("parseGUID failed: %v", err)
+		log.Printf("parseGUID failed: %v", err)
+		return
 	}
 
 	// Build numeric fields as little-endian buffers
@@ -301,7 +303,8 @@ func WriteSpamDPAPIEvent() {
 		uintptr(unsafe.Pointer(&regHandle)),
 	)
 	if hr != 0 {
-		log.Fatalf("Failed to register provider: %d", hr)
+		log.Printf("Failed to register DPAPI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(hr)), hr)
+		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
 
@@ -446,7 +449,7 @@ func WriteInfiniteDPAPIEvent() {
 		uintptr(unsafe.Pointer(&regHandle)),
 	)
 	if hr != 0 {
-		log.Printf("Failed to register provider: %d", hr)
+		log.Printf("Failed to register DPAPI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(hr)), hr)
 		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))

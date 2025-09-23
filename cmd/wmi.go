@@ -18,14 +18,16 @@ func WriteRandomWmiEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	for i := 0; i < 100; i++ {
 		var activityId GUID
 		hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 		if hr != 0 {
-			log.Fatalf("Failed to create GUID: %d", hr)
+			log.Printf("Failed to create GUID: %d", hr)
+			return
 		}
 
 		procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -59,13 +61,15 @@ func WriteWmiEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -98,7 +102,8 @@ func WriteSuspiciousWmiEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	suspiciousActivities := []struct {
@@ -124,7 +129,8 @@ func WriteSuspiciousWmiEvent() {
 		var activityId GUID
 		hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 		if hr != 0 {
-			log.Fatalf("Failed to create GUID: %d", hr)
+			log.Printf("Failed to create GUID: %d", hr)
+			return
 		}
 
 		procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -291,14 +297,16 @@ func WriteRandomWmiEvent11() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	for i := 0; i < 100; i++ {
 		var activityId GUID
 		hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 		if hr != 0 {
-			log.Fatalf("Failed to create GUID: %d", hr)
+			log.Printf("Failed to create GUID: %d", hr)
+			return
 		}
 
 		procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -331,13 +339,15 @@ func WriteWmiEvent11() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -368,7 +378,8 @@ func WriteSuspiciousWmiEvent11() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	suspiciousOperations := []struct {
@@ -393,7 +404,8 @@ func WriteSuspiciousWmiEvent11() {
 		var activityId GUID
 		hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 		if hr != 0 {
-			log.Fatalf("Failed to create GUID: %d", hr)
+			log.Printf("Failed to create GUID: %d", hr)
+			return
 		}
 
 		procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -424,13 +436,15 @@ func WriteLocalWmiEvent11() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -461,13 +475,15 @@ func WriteRemoteWmiEvent11() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -574,7 +590,7 @@ func WriteInfiniteRandomWmiEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Printf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
 		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
@@ -664,7 +680,7 @@ func WriteInfiniteRandomWmiEvent11() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&WmiActivityProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Printf("Failed to register WMI provider: %d", status)
+		log.Printf("Failed to register WMI provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
 		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))

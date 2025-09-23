@@ -207,14 +207,16 @@ func WriteRandomPowerShellEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&PowerShellProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register PowerShell provider: %d", status)
+		log.Printf("Failed to register PowerShell provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	for i := 0; i < 50; i++ {
 		var activityId GUID
 		hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 		if hr != 0 {
-			log.Fatalf("Failed to create GUID: %d", hr)
+			log.Printf("Failed to create GUID: %d", hr)
+			return
 		}
 
 		procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -244,7 +246,7 @@ func WriteInfiniteRandomPowerShellEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&PowerShellProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Printf("Failed to register PowerShell provider: %d", status)
+		log.Printf("Failed to register PowerShell provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
 		return
 	}
 	defer procEventUnregister.Call(uintptr(regHandle))
@@ -290,13 +292,15 @@ func WritePowerShellEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&PowerShellProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register PowerShell provider: %d", status)
+		log.Printf("Failed to register PowerShell provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -421,13 +425,15 @@ func WriteRandomSinglePowerShellEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&PowerShellProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register PowerShell provider: %d", status)
+		log.Printf("Failed to register PowerShell provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
@@ -449,13 +455,15 @@ func WriteRandomSinglePowerShellAmsiEvent() {
 	var regHandle syscall.Handle
 	status, _, _ := procEventRegister.Call(uintptr(unsafe.Pointer(&PowerShellProviderGuid)), 0, 0, uintptr(unsafe.Pointer(&regHandle)))
 	if status != 0 {
-		log.Fatalf("Failed to register PowerShell provider: %d", status)
+		log.Printf("Failed to register PowerShell provider: %s (ret: %d)", GetWindowsErrorDescription(uint32(status)), status)
+		return
 	}
 
 	var activityId GUID
 	hr, _, _ := procCoCreateGuid.Call(uintptr(unsafe.Pointer(&activityId)))
 	if hr != 0 {
-		log.Fatalf("Failed to create GUID: %d", hr)
+		log.Printf("Failed to create GUID: %d", hr)
+		return
 	}
 
 	procEventActivityId.Call(3, uintptr(unsafe.Pointer(&activityId)))
